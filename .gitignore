@@ -1,0 +1,12 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Local secrets & environment files
+.env
+.env.*
+*.local.js
+serviceAccountKey*.json
+*-firebase-adminsdk-*.json

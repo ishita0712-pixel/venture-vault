@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONROUTE — Admin Dashboard</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <h1 class="brand"><a href="index.html">ONROUTE</a></h1>
+      <nav class="nav-links">
+        <a href="student.html">Student Dashboard</a>
+        <a href="admin.html" class="active">Admin Dashboard</a>
+        <span id="auth-user-info" class="user-badge" hidden></span>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-small" hidden>Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <h2>Admin &amp; Transport Staff Dashboard</h2>
+
+    <section id="auth-gate" class="card auth-gate">
+      <h3>Authorised Access Required</h3>
+      <p id="auth-gate-message">Checking your login session...</p>
+      <div class="portal-actions">
+        <a class="btn btn-primary" href="index.html">Go to Sign In</a>
+        <button id="gate-logout-btn" type="button" class="btn btn-secondary" hidden>Sign Out</button>
+      </div>
+    </section>
+
+    <div id="dashboard-content" class="admin-layout" hidden>
+      <!-- Admin-only: Pending Student Approvals -->
+      <section class="card admin-panel" data-roles="admin">
+        <h3>Pending Student Approvals</h3>
+        <p id="approval-admin-status" class="placeholder-text">Loading pending student registrations...</p>
+        <ul id="pending-students-list" class="approval-list"></ul>
+      </section>
+
+      <!-- Admin-only: Manage Buses & Routes -->
+      <section class="card admin-panel" data-roles="admin">
+        <h3>Manage Buses &amp; Routes</h3>
+
+        <div class="sub-toggle">
+          <button type="button" id="show-bus-manage-btn" class="btn-link active">Buses &amp; Drivers</button>
+          <button type="button" id="show-route-manage-btn" class="btn-link">Routes &amp; Stops</button>
+        </div>
+
+        <p id="bus-manage-status" class="auth-status" role="status" hidden></p>
+
+        <form id="bus-manage-form" class="admin-form">
+          <div class="form-group">
+            <label for="manage-bus-select">Select Bus to Edit (or Create New)</label>
+            <select id="manage-bus-select">
+              <option value="">+ Create New Bus</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="manage-bus-number">Bus Number</label>
+              <input id="manage-bus-number" type="text" maxlength="30" required placeholder="e.g. ONR-105" />
+            </div>
+            <div class="form-group">
+              <label for="manage-bus-plate">Plate Number</label>
+              <input id="manage-bus-plate" type="text" maxlength="30" placeholder="e.g. KA-01-CD-4105" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="manage-bus-capacity">Capacity</label>
+              <input id="manage-bus-capacity" type="number" min="10" max="100" value="45" />
+            </div>
+            <div class="form-group">
+              <label for="manage-bus-route">Assigned Route</label>
+              <select id="manage-bus-route" required>
+                <option value="">-- Select route --</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="manage-driver-uid">Assigned Driver UID</label>
+            <input id="manage-driver-uid" type="text" maxlength="128" placeholder="Firebase Auth UID or demo driver ID" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="manage-driver-name">Driver Name</label>
+              <input id="manage-driver-name" type="text" maxlength="100" placeholder="e.g. Ramesh Verma" />
+            </div>
+            <div class="form-group">
+              <label for="manage-driver-phone">Driver Contact</label>
+              <input id="manage-driver-phone" type="text" maxlength="30" placeholder="+91-98000-00105" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-small">Save Bus</button>
+            <button type="button" id="reset-bus-form-btn" class="btn btn-secondary btn-small">New Bus</button>
+          </div>
+        </form>
+
+        <form id="route-manage-form" class="admin-form" hidden>
+          <div class="form-group">
+            <label for="manage-route-select">Select Route to Edit (or Create New)</label>
+            <select id="manage-route-select">
+              <option value="">+ Create New Route</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="manage-route-name">Route Name</label>
+              <input id="manage-route-name" type="text" maxlength="120" required placeholder="e.g. Route 5 — Campus Ring" />
+            </div>
+            <div class="form-group">
+              <label for="manage-route-start-time">Start Time</label>
+              <input id="manage-route-start-time" type="text" maxlength="20" placeholder="e.g. 07:30 AM" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="manage-route-stops">Pickup Stops (one per line: Name | Time | Lat | Lng)</label>
+            <textarea id="manage-route-stops" rows="5" required placeholder="Main Gate | 07:30 AM | 12.9800 | 77.5800"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-small">Save Route</button>
+            <button type="button" id="reset-route-form-btn" class="btn btn-secondary btn-small">New Route</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Admin, Driver, Staff: Live Location Updates -->
+      <section class="card admin-panel" data-roles="admin,driver,staff">
+        <h3>Driver &amp; Staff Location Updates</h3>
+        <p id="driver-panel-note" class="placeholder-text">Live GPS coordination controls.</p>
+        <p id="location-update-status" class="auth-status" role="status" hidden></p>
+
+        <form id="location-update-form" class="admin-form">
+          <div class="form-group">
+            <label for="location-bus-select">Select Bus</label>
+            <select id="location-bus-select" required>
+              <option value="">-- Select a bus --</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="location-lat">Latitude</label>
+              <input id="location-lat" type="number" step="any" min="-90" max="90" required placeholder="12.9716" />
+            </div>
+            <div class="form-group">
+              <label for="location-lng">Longitude</label>
+              <input id="location-lng" type="number" step="any" min="-180" max="180" required placeholder="77.5946" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="location-submit-btn" class="btn btn-primary btn-small">Update Location</button>
+            <button type="button" id="simulate-step-btn" class="btn btn-secondary btn-small">Advance Demo Step</button>
+            <button type="button" id="admin-toggle-sim-btn" class="btn btn-secondary btn-small">Start Live Demo</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Admin, Driver, Staff: Evening Parking Location Update -->
+      <section class="card admin-panel" data-roles="admin,driver,staff">
+        <h3>Update Evening Parking Location</h3>
+        <p class="placeholder-text">Update where students can find the bus after classes.</p>
+        <p id="parking-update-status" class="auth-status" role="status" hidden></p>
+
+        <form id="parking-update-form" class="admin-form">
+          <div class="form-group">
+            <label for="parking-bus-select">Select Bus</label>
+            <select id="parking-bus-select" required>
+              <option value="">-- Select a bus --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="parking-label-input">Parking Bay / Location Label</label>
+            <input id="parking-label-input" type="text" maxlength="120" required placeholder="e.g. North Ground — Bay A2" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="parking-lat-input">Latitude</label>
+              <input id="parking-lat-input" type="number" step="any" min="-90" max="90" required placeholder="12.9722" />
+            </div>
+            <div class="form-group">
+              <label for="parking-lng-input">Longitude</label>
+              <input id="parking-lng-input" type="number" step="any" min="-180" max="180" required placeholder="77.5949" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="parking-notes-input">Notes (optional)</label>
+            <input id="parking-notes-input" type="text" maxlength="250" placeholder="e.g. Parked near Engineering Block A" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="parking-submit-btn" class="btn btn-primary btn-small">Save Evening Parking</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Admin, Driver, Staff: Existing Buses & Current Details -->
+      <section class="card admin-panel admin-panel-wide" data-roles="admin,driver,staff">
+        <div class="panel-header-row">
+          <h3>Existing Buses &amp; Current Details</h3>
+          <button type="button" id="reset-demo-btn" class="btn btn-secondary btn-small" data-roles="admin">Reset Demo Data</button>
+        </div>
+        <p id="fleet-overview-summary" class="placeholder-text">Loading fleet details...</p>
+        <div id="fleet-list" class="fleet-list"></div>
+      </section>
+
+      <!-- Map Preview Container (Google Maps) -->
+      <section class="card admin-panel admin-panel-wide" data-roles="admin,driver,staff">
+        <h3>Live Fleet &amp; Route Map</h3>
+        <div id="map" class="map-placeholder">
+          <p id="map-preview-note">Add your Google Maps JavaScript API key in js/config.js to render the interactive fleet map.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Google Maps is loaded dynamically by js/mapService.js when ONROUTE_CONFIG.GOOGLE_MAPS_API_KEY is configured -->
+
+  <script defer src="js/config.js"></script>
+  <script type="module" src="js/firebaseConfig.js"></script>
+  <script type="module" src="js/authService.js"></script>
+  <script defer src="js/mockData.js"></script>
+  <script defer src="js/dataService.js"></script>
+  <script defer src="js/mapService.js"></script>
+  <script defer src="js/gpsSimulator.js"></script>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONROUTE — College Bus Tracking System</title>
+  <link rel="stylesheet" href="css/common.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <h1 class="brand">ONROUTE</h1>
+      <nav class="nav-links">
+        <a href="student.html">Student Dashboard</a>
+        <a href="admin.html">Admin Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero card">
+      <h2>College-Exclusive Bus Tracking System</h2>
+      <p>Sign in with your college account to access your dashboard.</p>
+
+      <p id="auth-status" class="auth-status" role="status" aria-live="polite" hidden></p>
+
+      <div id="session-banner" class="session-banner" hidden>
+        <p id="session-summary"></p>
+        <div class="portal-actions">
+          <a id="session-dashboard-link" class="btn btn-primary" href="#">Open My Dashboard</a>
+          <button id="session-logout-btn" type="button" class="btn btn-secondary">Sign Out</button>
+        </div>
+      </div>
+
+      <div id="verify-email-banner" class="session-banner" hidden>
+        <p id="verify-email-message"></p>
+        <div class="portal-actions">
+          <button id="check-verification-btn" type="button" class="btn btn-primary">I've Verified My Email</button>
+          <button id="resend-verification-btn" type="button" class="btn btn-secondary">Resend Verification Email</button>
+          <button id="verify-logout-btn" type="button" class="btn btn-secondary">Sign Out</button>
+        </div>
+      </div>
+
+      <div id="approval-banner" class="session-banner" hidden>
+        <p id="approval-message"></p>
+        <div class="portal-actions">
+          <button id="check-approval-btn" type="button" class="btn btn-primary">Check Approval Status</button>
+          <button id="approval-logout-btn" type="button" class="btn btn-secondary">Sign Out</button>
+        </div>
+      </div>
+
+      <div id="auth-portal" class="auth-portal">
+        <div class="auth-tabs" role="tablist" aria-label="Login role selection">
+          <button type="button" class="auth-tab active" data-tab="student-panel" aria-selected="true">Student</button>
+          <button type="button" class="auth-tab" data-tab="driver-panel" aria-selected="false">Driver Login</button>
+          <button type="button" class="auth-tab" data-tab="admin-panel" aria-selected="false">Admin / Staff Login</button>
+        </div>
+
+        <!-- Student Login & Signup -->
+        <div id="student-panel" class="auth-panel">
+          <div class="sub-toggle">
+            <button type="button" id="show-student-login" class="btn-link active">Student Login</button>
+            <button type="button" id="show-student-signup" class="btn-link">New Student Sign Up</button>
+          </div>
+
+          <form id="student-login-form" class="auth-form">
+            <div class="form-group">
+              <label for="student-login-email">Student Email</label>
+              <input id="student-login-email" type="email" required autocomplete="email" placeholder="student@college.edu" />
+            </div>
+            <div class="form-group">
+              <label for="student-login-password">Password</label>
+              <input id="student-login-password" type="password" required autocomplete="current-password" placeholder="Enter password" />
+            </div>
+            <button type="submit" class="btn btn-primary">Sign In as Student</button>
+          </form>
+
+          <form id="student-signup-form" class="auth-form" hidden>
+            <div class="form-group">
+              <label for="student-signup-name">Full Name</label>
+              <input id="student-signup-name" type="text" maxlength="100" required autocomplete="name" placeholder="Your full name" />
+            </div>
+            <div class="form-group">
+              <label for="student-signup-id">Student ID / Roll No.</label>
+              <input id="student-signup-id" type="text" maxlength="40" required placeholder="e.g. CS2026-042" />
+            </div>
+            <div class="form-group">
+              <label for="student-signup-email">Gmail Address</label>
+              <input id="student-signup-email" type="email" required autocomplete="email" placeholder="yourname@gmail.com" />
+            </div>
+            <div class="form-group">
+              <label for="student-signup-password">Password (min 6 characters)</label>
+              <input id="student-signup-password" type="password" minlength="6" required autocomplete="new-password" placeholder="Create password" />
+            </div>
+            <p class="form-hint">Use your Gmail address. New student accounts require email verification and admin approval.</p>
+            <button type="submit" class="btn btn-primary">Create Student Account</button>
+          </form>
+        </div>
+
+        <!-- Driver Login -->
+        <div id="driver-panel" class="auth-panel" hidden>
+          <form id="driver-login-form" class="auth-form">
+            <div class="form-group">
+              <label for="driver-login-email">Driver Email</label>
+              <input id="driver-login-email" type="email" required autocomplete="email" placeholder="driver@college.edu" />
+            </div>
+            <div class="form-group">
+              <label for="driver-login-password">Password</label>
+              <input id="driver-login-password" type="password" required autocomplete="current-password" placeholder="Enter driver password" />
+            </div>
+            <p class="form-hint">Driver accounts are provisioned by transport administrators.</p>
+            <button type="submit" class="btn btn-primary">Sign In as Driver</button>
+          </form>
+        </div>
+
+        <!-- Admin / Staff Login -->
+        <div id="admin-panel" class="auth-panel" hidden>
+          <form id="admin-login-form" class="auth-form">
+            <div class="form-group">
+              <label for="admin-login-email">Admin / Staff Email</label>
+              <input id="admin-login-email" type="email" required autocomplete="email" placeholder="admin@college.edu" />
+            </div>
+            <div class="form-group">
+              <label for="admin-login-password">Password</label>
+              <input id="admin-login-password" type="password" required autocomplete="current-password" placeholder="Enter password" />
+            </div>
+            <p class="form-hint">For authorised transport administrators and staff only.</p>
+            <button type="submit" class="btn btn-primary">Sign In to Admin / Staff</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/firebaseConfig.js"></script>
+  <script type="module" src="js/authService.js"></script>
+  <script type="module" src="js/authPortal.js"></script>
+</body>
+</html>

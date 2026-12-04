@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONROUTE — Student Dashboard</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/student.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <h1 class="brand"><a href="index.html">ONROUTE</a></h1>
+      <nav class="nav-links">
+        <a href="student.html" class="active">Student Dashboard</a>
+        <a href="admin.html">Admin Dashboard</a>
+        <span id="auth-user-info" class="user-badge" hidden></span>
+        <button id="logout-btn" type="button" class="btn btn-secondary btn-small" hidden>Sign Out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <h2>Student Dashboard</h2>
+
+    <section id="auth-gate" class="card auth-gate">
+      <h3>Authentication Required</h3>
+      <p id="auth-gate-message">Checking your login session...</p>
+      <div class="portal-actions">
+        <a class="btn btn-primary" href="index.html">Go to Sign In</a>
+        <button id="gate-logout-btn" type="button" class="btn btn-secondary" hidden>Sign Out</button>
+      </div>
+    </section>
+
+    <div id="dashboard-content" class="student-layout" hidden>
+      <section class="card sidebar-panel">
+        <h3>Select Your Bus</h3>
+        <label for="bus-select">Assigned College Bus</label>
+        <select id="bus-select">
+          <option value="">Loading buses...</option>
+        </select>
+
+        <div id="bus-details" class="section-block">
+          <h4>Bus &amp; Driver Details</h4>
+          <p id="bus-details-empty" class="placeholder-text">Select a bus to view route and driver details.</p>
+          <dl id="bus-details-list" class="details-list" hidden>
+            <div class="detail-row">
+              <dt>Bus Number</dt>
+              <dd id="detail-bus-number">—</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Route</dt>
+              <dd id="detail-route-name">—</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Driver</dt>
+              <dd id="detail-driver-name">—</dd>
+            </div>
+            <div class="detail-row">
+              <dt>Driver Contact</dt>
+              <dd id="detail-driver-phone">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="morning-stops" class="section-block">
+          <h4>Morning Route &amp; Pickup Stops</h4>
+          <p id="stops-empty" class="placeholder-text">Select a bus to view morning pickup stops.</p>
+          <ol id="stops-list" class="stops-list" hidden></ol>
+        </div>
+
+        <div id="evening-parking" class="section-block">
+          <h4>Evening Parking Location</h4>
+          <p id="parking-empty" class="placeholder-text">Select a bus to view evening parking information.</p>
+          <div id="parking-details" class="parking-card" hidden>
+            <p class="parking-label" id="parking-label">—</p>
+            <p class="parking-meta" id="parking-coords">—</p>
+            <p class="parking-meta" id="parking-notes" hidden></p>
+            <p class="parking-meta" id="parking-updated">—</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card map-panel">
+        <div class="map-panel-header">
+          <h3>Live Bus Tracking (Simulated GPS)</h3>
+          <div class="sim-controls">
+            <button id="toggle-sim-btn" type="button" class="btn btn-primary btn-small" disabled>Pause Simulation</button>
+            <button id="restart-sim-btn" type="button" class="btn btn-secondary btn-small" disabled>Restart</button>
+          </div>
+        </div>
+
+        <div id="live-telemetry" class="live-telemetry">
+          <div class="telemetry-item">
+            <span class="telemetry-label">Current Coordinates</span>
+            <strong id="live-coords">Waiting for bus selection...</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Current / Last Stop</span>
+            <strong id="live-current-stop">—</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Next Pickup Stop</span>
+            <strong id="live-next-stop">—</strong>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Last Update</span>
+            <strong id="live-updated-at">—</strong>
+          </div>
+        </div>
+
+        <div class="sim-progress-wrapper" aria-label="Route simulation progress">
+          <div class="sim-progress-header">
+            <span id="sim-status-text">Select a bus to start simulated tracking.</span>
+            <span id="sim-progress-pct">0%</span>
+          </div>
+          <div class="sim-progress-track">
+            <div id="sim-progress-fill" class="sim-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="sim-track-box">
+          <div id="sim-route-canvas" class="sim-route-canvas">
+            <p class="placeholder-text">Simulated route movement will appear here once a bus is selected.</p>
+          </div>
+        </div>
+
+        <div id="map" class="map-placeholder">
+          <p id="map-status-note">Add your Google Maps JavaScript API key in js/config.js to render the live map.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Google Maps is loaded dynamically by js/mapService.js when ONROUTE_CONFIG.GOOGLE_MAPS_API_KEY is configured -->
+
+  <script defer src="js/config.js"></script>
+  <script type="module" src="js/firebaseConfig.js"></script>
+  <script type="module" src="js/authService.js"></script>
+  <script defer src="js/mockData.js"></script>
+  <script defer src="js/dataService.js"></script>
+  <script defer src="js/mapService.js"></script>
+  <script defer src="js/gpsSimulator.js"></script>
+  <script type="module" src="js/student.js"></script>
+</body>
+</html>
